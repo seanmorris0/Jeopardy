@@ -141,14 +141,14 @@ def get_clue_random(limit, category, difficulty):
                         .all()]
     elif difficulty is None:
         results = [clue.to_json() for clue in Clues.query
-                        .filter(func.lower(Clues.category) == category)
+                        .filter(func.lower(Clues.category) == func.lower(category))
                         .order_by(func.random())
                         .limit(limit)
                         .all()]
     else:
         round = random.randint(1, 2)
         results = [clue.to_json() for clue in Clues.query
-                        .filter(func.lower(Clues.category) == category)
+                        .filter(func.lower(Clues.category) == func.lower(category))
                         .filter_by(round=('J!' if round == 1 else 'DJ!'))
                         .filter_by(value=(int(difficulty) * 200 * round))
                         .order_by(func.random())

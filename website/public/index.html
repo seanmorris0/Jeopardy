@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeopardy Trivia Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .controls-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        select[multiple] {
+            min-height: 120px;
+            padding: 5px;
+        }
+
+        select[multiple] option {
+            padding: 5px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+
+        .clue-item {
+            background: #f5f5f5;
+            border-left: 5px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        .clue-label {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .clue-text {
+            font-size: 16px;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .clue-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .meta-item {
+            background: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+        }
+
+        .answer-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+        }
+
+        .answer-toggle {
+            background: #764ba2;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .answer-toggle:hover {
+            background: #5a3a82;
+        }
+
+        .answer-text {
+            font-size: 16px;
+            color: #764ba2;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .clues-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .round-section {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .round-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .round-category {
+            color: #764ba2;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .success {
+            color: #2e7d32;
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .clue-counter {
+            color: #666;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .hint-text {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        #pdfContainer {
+            display: none;
+        }
+
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .pdf-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .pdf-date {
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Jeopardy Trivia Generator</h1>
+        <p class="subtitle">Generate trivia questions or complete games</p>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('single')">Single Clue</button>
+            <button class="tab-btn" onclick="switchTab('game')">Full Game</button>
+        </div>
+
+        <!-- SINGLE CLUE TAB -->
+        <div id="single" class="tab-content active">
+            <div class="controls-section">
+                <div class="control-group">
+                    <label for="category">Category (Optional):</label>
+                    <select id="category">
+                        <option value="">Loading categories...</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="difficulty">Difficulty (1-5, Optional):</label>
+                    <select id="difficulty">
+                        <option value="">Any Difficulty</option>
+                        <option value="1">1 ($200)</option>
+                        <option value="2">2 ($400)</option>
+                        <option value="3">3 ($600)</option>
+                        <option value="4">4 ($800)</option>
+                        <option value="5">5 ($1000)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="limit">Number of Questions:</label>
+                    <input type="number" id="limit" min="1" max="20" value="1" />
+                </div>
+            </div>
+
+            <div id="errorContainer" class="error" style="display: none;"></div>
+            <div id="successContainer" class="success" style="display: none;"></div>
+
+            <div id="cluesContainer" class="clues-container"></div>
+            <div id="clueCounter" class="clue-counter"></div>
+
+            <div class="button-group">
+                <button onclick="getClues()" id="getCluesBtn">Generate Clues</button>
+                <button onclick="resetForm()">Reset</button>
+            </div>
+        </div>
+
+        <!-- FULL GAME TAB -->
+        <div id="game" class="tab-content">
+            <div class="controls-section">
+                <div class="control-group">
+                    <label for="numRounds">Number of Rounds:</label>
+                    <input type="number" id="numRounds" min="1" max="10" value="2" />
+                </div>
+
+                <div class="control-group">
+                    <label for="questionsPerRound">Questions per Round:</label>
+                    <input type="number" id="questionsPerRound" min="1" max="20" value="5" />
+                </div>
+
+                <div class="control-group">
+                    <label for="guaranteedCategories">Categories to Guarantee (Ctrl+Click to select multiple):</label>
+                    <select id="guaranteedCategories" multiple>
+                        <option value="">Loading categories...</option>
+                    </select>
+                    <div class="hint-text">At least one round will use each selected category</div>
+                </div>
+
+                <div class="control-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="singleCategory" checked>
+                        <label for="singleCategory">Keep all questions in same category per round</label>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="finalFinal" checked>
+                        <label for="finalFinal">Make last question a "Final" (highest difficulty)</label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gameErrorContainer" class="error" style="display: none;"></div>
+            <div id="gameSuccessContainer" class="success" style="display: none;"></div>
+
+            <div id="gameContainer" class="clues-container"></div>
+
+            <div class="button-group">
+                <button onclick="generateGame()" id="generateGameBtn">Generate Game</button>
+                <button onclick="exportGameCSV()" id="exportCsvBtn" style="display: none;">Export as CSV</button>
+                <button onclick="exportGamePDF()" id="exportPdfBtn" style="display: none;">Export as PDF</button>
+                <button onclick="resetGame()">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden PDF container -->
+    <div id="pdfContainer"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        let currentGame = null;
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // SINGLE CLUE MODE
+        function toggleAnswer(buttonElement) {
+            const answerText = buttonElement.nextElementSibling;
+            answerText.style.display = answerText.style.display === 'none' ? 'block' : 'none';
+            buttonElement.textContent = answerText.style.display === 'none' ? 'Show Answer' : 'Hide Answer';
+        }
+
+        function resetForm() {
+            document.getElementById('category').value = '';
+            document.getElementById('difficulty').value = '';
+            document.getElementById('limit').value = '1';
+            document.getElementById('cluesContainer').innerHTML = '';
+            document.getElementById('clueCounter').innerHTML = '';
+            document.getElementById('errorContainer').style.display = 'none';
+            document.getElementById('successContainer').style.display = 'none';
+        }
+
+        async function getClues() {
+            const btn = document.getElementById('getCluesBtn');
+            const cluesContainer = document.getElementById('cluesContainer');
+            const errorContainer = document.getElementById('errorContainer');
+            const successContainer = document.getElementById('successContainer');
+            const counter = document.getElementById('clueCounter');
+
+            const category = document.getElementById('category').value;
+            const difficulty = document.getElementById('difficulty').value;
+            const limit = document.getElementById('limit').value;
+
+            if (!limit || limit < 1 || limit > 20) {
+                errorContainer.textContent = 'Number of questions must be between 1 and 20';
+                errorContainer.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Loading...';
+            errorContainer.style.display = 'none';
+            successContainer.style.display = 'none';
+            cluesContainer.innerHTML = '';
+
+            try {
+                const params = new URLSearchParams();
+                params.append('limit', limit);
+                if (category) params.append('category', category);
+                if (difficulty) params.append('difficulty', difficulty);
+
+                const response = await fetch(`/api/clues?${params.toString()}`);
+                const data = await response.json();
+
+                if (data.status === 'success' && data.data && data.data.length > 0) {
+                    cluesContainer.innerHTML = '';
+
+                    data.data.forEach((clue, index) => {
+                        const clueDiv = document.createElement('div');
+                        clueDiv.className = 'clue-item';
+                        clueDiv.innerHTML = `
+                            <div class="clue-label">Question ${index + 1}</div>
+                            <div class="clue-text">${escapeHtml(clue.clue)}</div>
+                            <div class="clue-meta">
+                                <div class="meta-item">Category: ${escapeHtml(clue.category || 'Unknown')}</div>
+                                <div class="meta-item">Value: $${clue.value || 'N/A'}</div>
+                                <div class="meta-item">Round: ${escapeHtml(clue.round || 'Unknown')}</div>
+                            </div>
+                            <div class="answer-section">
+                                <button class="answer-toggle" onclick="toggleAnswer(this)">Show Answer</button>
+                                <div class="answer-text" style="display: none;">${escapeHtml(clue.response)}</div>
+                            </div>
+                        `;
+                        cluesContainer.appendChild(clueDiv);
+                    });
+
+                    counter.textContent = `Displaying ${data.data.length} question${data.data.length !== 1 ? 's' : ''}`;
+                    successContainer.textContent = `Loaded ${data.data.length} clue${data.data.length !== 1 ? 's' : ''} successfully!`;
+                    successContainer.style.display = 'block';
+                } else {
+                    throw new Error('No clues found. Try different filters.');
+                }
+            } catch (error) {
+                errorContainer.textContent = 'Error loading clues: ' + error.message;
+                errorContainer.style.display = 'block';
+                cluesContainer.innerHTML = '';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Generate Clues';
+            }
+        }
+
+        // FULL GAME MODE
+        async function generateGame() {
+            const btn = document.getElementById('generateGameBtn');
+            const gameContainer = document.getElementById('gameContainer');
+            const errorContainer = document.getElementById('gameErrorContainer');
+            const successContainer = document.getElementById('gameSuccessContainer');
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const exportPdfBtn = document.getElementById('exportPdfBtn');
+
+            const numRounds = parseInt(document.getElementById('numRounds').value);
+            const questionsPerRound = parseInt(document.getElementById('questionsPerRound').value);
+            const useFinalFinal = document.getElementById('finalFinal').checked;
+            const singleCategory = document.getElementById('singleCategory').checked;
+            const guaranteedCategoriesSelect = document.getElementById('guaranteedCategories');
+            const guaranteedCategories = Array.from(guaranteedCategoriesSelect.selectedOptions).map(opt => opt.value);
+
+            if (!numRounds || numRounds < 1 || numRounds > 10) {
+                errorContainer.textContent = 'Number of rounds must be between 1 and 10';
+                errorContainer.style.display = 'block';
+                return;
+            }
+
+            if (!questionsPerRound || questionsPerRound < 1 || questionsPerRound > 20) {
+                errorContainer.textContent = 'Questions per round must be between 1 and 20';
+                errorContainer.style.display = 'block';
+                return;
+            }
+
+            if (guaranteedCategories.length > numRounds) {
+                errorContainer.textContent = `Cannot guarantee ${guaranteedCategories.length} categories with only ${numRounds} round${numRounds !== 1 ? 's' : ''}`;
+                errorContainer.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            errorContainer.style.display = 'none';
+            successContainer.style.display = 'none';
+            gameContainer.innerHTML = '';
+            exportCsvBtn.style.display = 'none';
+            exportPdfBtn.style.display = 'none';
+
+            try {
+                const categoriesResponse = await fetch('/api/categories');
+                const categoriesData = await categoriesResponse.json();
+                const allCategories = categoriesData.categories || [];
+
+                if (allCategories.length === 0) {
+                    throw new Error('No categories available');
+                }
+
+                // Build round categories array
+                const roundCategories = [...guaranteedCategories];
+                
+                // Fill remaining rounds with random categories
+                while (roundCategories.length < numRounds) {
+                    const randomCat = allCategories[Math.floor(Math.random() * allCategories.length)];
+                    roundCategories.push(randomCat);
+                }
+
+                // Shuffle the array to avoid guaranteed categories all at the start
+                for (let i = roundCategories.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [roundCategories[i], roundCategories[j]] = [roundCategories[j], roundCategories[i]];
+                }
+
+                const game = [];
+                
+                for (let round = 1; round <= numRounds; round++) {
+                    let roundCategory = null;
+                    if (singleCategory) {
+                        roundCategory = roundCategories[round - 1];
+                    }
+                    
+                    const roundClues = [];
+                    
+                    for (let q = 1; q <= questionsPerRound; q++) {
+                        let difficulty = Math.floor((q - 1) / (questionsPerRound - 1) * 4) + 1;
+                        
+                        if (useFinalFinal && q === questionsPerRound) {
+                            difficulty = 5;
+                        }
+
+                        const params = new URLSearchParams();
+                        params.append('limit', 1);
+                        
+                        if (singleCategory) {
+                            params.append('category', roundCategory);
+                        } else {
+                            params.append('category', allCategories[Math.floor(Math.random() * allCategories.length)]);
+                        }
+                        
+                        params.append('difficulty', difficulty);
+
+                        const response = await fetch(`/api/clues?${params.toString()}`);
+                        const data = await response.json();
+
+                        if (data.status === 'success' && data.data && data.data.length > 0) {
+                            roundClues.push(data.data[0]);
+                        } else {
+                            const categoryMsg = singleCategory ? `"${roundCategory}"` : 'random categories';
+                            throw new Error(`Could not find clue in ${categoryMsg} with difficulty ${difficulty}`);
+                        }
+                    }
+
+                    game.push({
+                        round: round,
+                        category: roundCategory,
+                        clues: roundClues
+                    });
+                }
+
+                currentGame = game;
+                displayGame(game);
+
+                const modeLabel = singleCategory ? 'same category per round' : 'mixed categories';
+                successContainer.textContent = `Generated ${numRounds} round${numRounds !== 1 ? 's' : ''} with ${questionsPerRound} questions each (${modeLabel})!`;
+                successContainer.style.display = 'block';
+                exportCsvBtn.style.display = 'inline-block';
+                exportPdfBtn.style.display = 'inline-block';
+
+            } catch (error) {
+                errorContainer.textContent = 'Error generating game: ' + error.message;
+                errorContainer.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Generate Game';
+            }
+        }
+
+        function displayGame(game) {
+            const gameContainer = document.getElementById('gameContainer');
+            gameContainer.innerHTML = '';
+
+            game.forEach(roundData => {
+                const roundDiv = document.createElement('div');
+                roundDiv.className = 'round-section';
+                
+                const roundTitle = document.createElement('div');
+                roundTitle.className = 'round-title';
+                roundTitle.textContent = `Round ${roundData.round}`;
+                roundDiv.appendChild(roundTitle);
+
+                if (roundData.category) {
+                    const categoryLabel = document.createElement('div');
+                    categoryLabel.className = 'round-category';
+                    categoryLabel.textContent = `Category: ${escapeHtml(roundData.category)}`;
+                    roundDiv.appendChild(categoryLabel);
+                }
+
+                roundData.clues.forEach((clue, index) => {
+                    const clueDiv = document.createElement('div');
+                    clueDiv.className = 'clue-item';
+                    clueDiv.innerHTML = `
+                        <div class="clue-label">Question ${index + 1}</div>
+                        <div class="clue-text">${escapeHtml(clue.clue)}</div>
+                        <div class="clue-meta">
+                            <div class="meta-item">Category: ${escapeHtml(clue.category || 'Unknown')}</div>
+                            <div class="meta-item">Value: $${clue.value || 'N/A'}</div>
+                            <div class="meta-item">Round: ${escapeHtml(clue.round || 'Unknown')}</div>
+                        </div>
+                        <div class="answer-section">
+                            <button class="answer-toggle" onclick="toggleAnswer(this)">Show Answer</button>
+                            <div class="answer-text" style="display: none;">${escapeHtml(clue.response)}</div>
+                        </div>
+                    `;
+                    roundDiv.appendChild(clueDiv);
+                });
+
+                gameContainer.appendChild(roundDiv);
+            });
+        }
+
+        function exportGameCSV() {
+            if (!currentGame) return;
+
+            let csv = 'Round,Round Category,Question,Clue Category,Clue,Answer,Value\n';
+
+            currentGame.forEach(roundData => {
+                roundData.clues.forEach((clue, index) => {
+                    const row = [
+                        roundData.round,
+                        `"${roundData.category || 'Mixed'}"`,
+                        index + 1,
+                        `"${clue.category || 'Unknown'}"`,
+                        `"${clue.clue.replace(/"/g, '""')}"`,
+                        `"${clue.response.replace(/"/g, '""')}"`,
+                        clue.value || 'N/A'
+                    ].join(',');
+                    csv += row + '\n';
+                });
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `jeopardy_game_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function exportGamePDF() {
+            if (!currentGame) return;
+
+            const pdfContainer = document.getElementById('pdfContainer');
+            pdfContainer.innerHTML = '';
+
+            const element = document.createElement('div');
+            element.style.padding = '20px';
+            element.style.backgroundColor = '#fff';
+
+            const header = document.createElement('div');
+            header.className = 'pdf-header';
+            header.innerHTML = `
+                <div class="pdf-title">Jeopardy Game</div>
+                <div class="pdf-date">Generated: ${new Date().toLocaleDateString()}</div>
+            `;
+            element.appendChild(header);
+
+            currentGame.forEach(roundData => {
+                const roundDiv = document.createElement('div');
+                roundDiv.style.marginBottom = '30px';
+                roundDiv.style.pageBreakInside = 'avoid';
+
+                const roundTitle = document.createElement('h2');
+                roundTitle.style.color = '#667eea';
+                roundTitle.style.marginBottom = '10px';
+                roundTitle.style.fontSize = '18px';
+                roundTitle.textContent = `Round ${roundData.round}`;
+                roundDiv.appendChild(roundTitle);
+
+                if (roundData.category) {
+                    const categoryLabel = document.createElement('p');
+                    categoryLabel.style.color = '#764ba2';
+                    categoryLabel.style.fontStyle = 'italic';
+                    categoryLabel.style.marginBottom = '15px';
+                    categoryLabel.textContent = `Category: ${roundData.category}`;
+                    roundDiv.appendChild(categoryLabel);
+                }
+
+                roundData.clues.forEach((clue, index) => {
+                    const clueDiv = document.createElement('div');
+                    clueDiv.style.marginBottom = '20px';
+                    clueDiv.style.pageBreakInside = 'avoid';
+                    clueDiv.style.borderLeft = '3px solid #667eea';
+                    clueDiv.style.paddingLeft = '15px';
+
+                    const questionNum = document.createElement('p');
+                    questionNum.style.fontWeight = 'bold';
+                    questionNum.style.color = '#667eea';
+                    questionNum.style.fontSize = '12px';
+                    questionNum.textContent = `QUESTION ${index + 1}`;
+                    clueDiv.appendChild(questionNum);
+
+                    const clueText = document.createElement('p');
+                    clueText.style.fontSize = '14px';
+                    clueText.style.marginBottom = '8px';
+                    clueText.textContent = clue.clue;
+                    clueDiv.appendChild(clueText);
+
+                    const answerDiv = document.createElement('div');
+                    answerDiv.style.marginTop = '10px';
+                    answerDiv.style.paddingTop = '10px';
+                    answerDiv.style.borderTop = '1px solid #eee';
+
+                    const answerLabel = document.createElement('p');
+                    answerLabel.style.fontSize = '12px';
+                    answerLabel.style.color = '#999';
+                    answerLabel.style.marginBottom = '5px';
+                    answerLabel.textContent = 'ANSWER:';
+                    answerDiv.appendChild(answerLabel);
+
+                    const answerText = document.createElement('p');
+                    answerText.style.fontSize = '14px';
+                    answerText.style.fontWeight = 'bold';
+                    answerText.style.color = '#764ba2';
+                    answerText.textContent = clue.response;
+                    answerDiv.appendChild(answerText);
+
+                    const metaDiv = document.createElement('p');
+                    metaDiv.style.fontSize = '11px';
+                    metaDiv.style.color = '#999';
+                    metaDiv.style.marginTop = '5px';
+                    metaDiv.textContent = `${clue.category} | $${clue.value}`;
+                    answerDiv.appendChild(metaDiv);
+
+                    clueDiv.appendChild(answerDiv);
+                    roundDiv.appendChild(clueDiv);
+                });
+
+                element.appendChild(roundDiv);
+            });
+
+            const options = {
+                margin: 10,
+                filename: `jeopardy_game_${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'letter' }
+            };
+
+            html2pdf().set(options).from(element).save();
+        }
+
+        function resetGame() {
+            document.getElementById('numRounds').value = '2';
+            document.getElementById('questionsPerRound').value = '5';
+            document.getElementById('singleCategory').checked = true;
+            document.getElementById('finalFinal').checked = true;
+            document.getElementById('guaranteedCategories').value = '';
+            document.getElementById('gameContainer').innerHTML = '';
+            document.getElementById('gameErrorContainer').style.display = 'none';
+            document.getElementById('gameSuccessContainer').style.display = 'none';
+            document.getElementById('exportCsvBtn').style.display = 'none';
+            document.getElementById('exportPdfBtn').style.display = 'none';
+            currentGame = null;
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/categories');
+                const data = await response.json();
+                const categorySelect = document.getElementById('category');
+                const guaranteedSelect = document.getElementById('guaranteedCategories');
+                
+                categorySelect.innerHTML = '<option value="">Any Category</option>';
+                guaranteedSelect.innerHTML = '';
+                
+                if (data.categories && data.categories.length > 0) {
+                    data.categories.forEach(category => {
+                        const option1 = document.createElement('option');
+                        option1.value = category;
+                        option1.textContent = category.charAt(0).toUpperCase() + category.slice(1);
+                        categorySelect.appendChild(option1);
+
+                        const option2 = document.createElement('option');
+                        option2.value = category;
+                        option2.textContent = category.charAt(0).toUpperCase() + category.slice(1);
+                        guaranteedSelect.appendChild(option2);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        window.addEventListener('load', loadCategories);
+
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const activeTab = document.querySelector('.tab-content.active');
+                if (activeTab.id === 'single') {
+                    getClues();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

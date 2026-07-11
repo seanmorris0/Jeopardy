@@ -1,25 +1,38 @@
-# base image
-FROM python:3.7.2-alpine
+# Stage 1: Build dependencies
+FROM python:3.9-alpine AS builder
 
-# install dependencies
-RUN apk update && \
-    apk add --virtual build-deps gcc python-dev musl-dev && \
-    apk add postgresql-dev && \
-    apk add netcat-openbsd
+RUN apk add --no-cache \
+    gcc \
+    python3-dev \
+    musl-dev \
+    postgresql-dev
 
-# set working directory
 WORKDIR /usr/src/app
 
-# add and install requirements
-COPY ./requirements.txt /usr/src/app/requirements.txt
-RUN pip install -r requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir --user -r requirements.txt
 
-# add entrypoint.sh
-COPY ./entrypoint.sh /usr/src/app/entrypoint.sh
-RUN ["chmod", "+x", "/usr/src/app/entrypoint.sh"]
+# Stage 2: Runtime
+FROM python:3.9-alpine
 
-# add app
-COPY . /usr/src/app
+RUN apk add --no-cache \
+    postgresql-client \
+    netcat-openbsd
 
-# run server
-CMD ["/usr/src/app/entrypoint.sh"]
+WORKDIR /usr/src/app
+
+# Copy application first
+COPY . .
+
+# Copy only built dependencies from builder
+COPY --from=builder /root/.local /root/.local
+
+ENV PATH=/root/.local/bin:$PATH
+ENV PYTHONUNBUFFERED=1
+
+RUN chmod +x ./entrypoint.sh
+
+# Expose port
+EXPOSE 5000
+
+CMD ["./entrypoint.sh"]
